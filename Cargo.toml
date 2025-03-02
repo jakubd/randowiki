@@ -1,0 +1,10 @@
+[package]
+name = "randowiki"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+
+[[bin]]
+name = "randowiki"
+path = "main.rs"
