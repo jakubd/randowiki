@@ -1,10 +1,20 @@
-fn main() -> Result<(), Box<dyn std::error::Error>>{
-	
-	let random_page_url = "https://en.wikipedia.org/w/api.php?action=query&list=random&rnlimit=1&rnnamespace=0&format=json";
-	let summary_url_stub = "https://en.wikipedia.org/api/rest_v1/page/summary/";
-	let extract_url_stub = "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro&explaintext&format=json&titles=";
+use reqwest::blocking::get;
 
-	let body = reqwest::blocking::get(random_page_url)?.text()?;
-	println!("body = {body:?}");
-	Ok(())
+fn get_random_page() -> Result<String, Box<dyn std::error::Error>> {
+	let random_page_url = "https://en.wikipedia.org/w/api.php?action=query&list=random&rnlimit=1&rnnamespace=0&format=json";
+	let body = get(random_page_url)?.text()?;
+	return Ok(body);
 }
+
+fn main() {
+
+	let body: String;
+
+	match get_random_page() {
+		Ok(value) => body = value,
+		Err(error) => panic!("can't get random page: {}", error),
+	}
+
+	println!("{}",body);
+}
+
