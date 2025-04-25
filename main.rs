@@ -8,11 +8,7 @@ fn get_random_page() -> Result<String, Box<dyn std::error::Error>> {
 fn main() {
 
 	let body: String;
-
-	match get_random_page() { 
-		Ok(value) => body = value,
-		Err(error) => panic!("can't get random page: {}", error),
-	} 
-
+	body = get_random_page().expect("cant get random page");
+	
 	println!("{}",body);
 }
