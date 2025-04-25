@@ -1,4 +1,5 @@
 use reqwest::blocking::get;
+use serde_json::Value;
 
 fn get_random_page() -> Result<String, Box<dyn std::error::Error>> {
 	let random_page_url = "https://en.wikipedia.org/w/api.php?action=query&list=random&rnlimit=1&rnnamespace=0&format=json";
@@ -9,6 +10,12 @@ fn main() {
 
 	let body: String;
 	body = get_random_page().expect("cant get random page");
-	
-	println!("{}",body);
+
+	let v: Value = serde_json::from_str(&body).expect("failed to parse json");
+
+	let title = match Some(v["query"]["random"][0]["title"].as_str()) {
+		None => "",
+		Some(g) => g.unwrap(),
+	};
+	println!("{} ",title);
 }
