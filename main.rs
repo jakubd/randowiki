@@ -6,8 +6,7 @@ fn get_random_page() -> Result<String, Box<dyn std::error::Error>> {
 	return Ok(get(random_page_url)?.text()?);
 }
 
-fn main() {
-
+fn get_random_title() -> String {
 	let body: String;
 	body = get_random_page().expect("cant get random page");
 
@@ -17,5 +16,9 @@ fn main() {
 		None => "",
 		Some(g) => g.unwrap(),
 	};
-	println!("{} ",title);
+	return String::from(title);
+}
+
+fn main() {
+	println!("{}",get_random_title());
 }
