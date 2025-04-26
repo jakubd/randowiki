@@ -1,1 +1,0 @@
-{"batchcomplete":"","continue":{"rncontinue":"0.128059074853|0.128059230789|31022329|0","continue":"-||"},"query":{"random":[{"id":22722306,"ns":0,"title":"T. K. Tukol"}]}}

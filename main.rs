@@ -7,11 +7,8 @@ fn get_random_page() -> Result<String, Box<dyn std::error::Error>> {
 	return Ok(get(random_page_url)?.text()?);
 }
 
-fn get_random_title() -> String {
-	let body: String;
-	body = get_random_page().expect("cant get random page");
-
-	let v: Value = serde_json::from_str(&body).expect("failed to parse json");
+fn parse_random_title(given_body: &String) -> String {
+	let v: Value = serde_json::from_str(&given_body).expect("failed to parse json");
 
 	let title = match Some(v["query"]["random"][0]["title"].as_str()) {
 		None => "",
@@ -20,13 +17,48 @@ fn get_random_title() -> String {
 	return String::from(title);
 }
 
-fn get_random_fetch_url() -> String {
-	let title = get_random_title();
+fn parse_excerpt(given_body: &String) -> String {
+	let v: Value = serde_json::from_str(&given_body).expect("failed to parse json");
+    if let Some(pages) = v.get("query").and_then(|q| q.get("pages")) {
+        for (_, page) in pages.as_object().unwrap() {
+            if let Some(extract) = page.get("extract") {
+                return String::from(extract.to_string());
+            }
+        }
+    }
+	return String::from("");
+}
+
+fn get_random_title() -> String {
+	let body: String;
+	body = get_random_page().expect("cant get random page");
+	return parse_random_title(&body);
+}
+
+fn build_url_for_excerpt(given_title: &String) -> String {
 	let fetch_url_stub: String = String::from("https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro&explaintext&format=json&titles=");
-	let title_encoded: String = String::from(encode(&title));
+	let title_encoded: String = String::from(encode(&given_title));
 	return [fetch_url_stub, title_encoded].join("");
 }
 
+fn get_excerpt_for_title(given_title: &String) -> String {
+	let url = build_url_for_excerpt(&given_title);
+	let body =  get(url).expect("error getting url").text().expect("error getting url");
+	let excerpt = parse_excerpt(&body);
+	return String::from(excerpt);
+}
+
+fn get_wiki_url_for_title(given_title: &String) -> String {
+	let title_encoded: String = String::from(encode(&given_title));
+	let wiki_stub = String::from("https://en.wikipedia.org/wiki/");
+	return [wiki_stub, title_encoded].join("")
+}
+
 fn main() {
-	println!("{}", get_random_fetch_url());
+	let title = get_random_title();
+	println!("{}", title);
+	println!("---");
+	println!("{}", get_excerpt_for_title(&title));
+	let wiki_url = get_wiki_url_for_title(&title);
+	println!("  see: {} for more...", wiki_url);
 }
