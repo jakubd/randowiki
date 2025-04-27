@@ -1,6 +1,7 @@
 use reqwest::blocking::get;
 use serde_json::Value;
 use urlencoding::encode;
+use std::io::{self, Write};
 
 fn get_random_page() -> Result<String, Box<dyn std::error::Error>> {
 	let random_page_url = "https://en.wikipedia.org/w/api.php?action=query&list=random&rnlimit=1&rnnamespace=0&format=json";
@@ -43,9 +44,9 @@ fn build_url_for_excerpt(given_title: &String) -> String {
 
 fn cleanup_excerpt(given_excerpt: &String) -> String {
 	let mut cleaned_up: String = String::from(given_excerpt);
-	cleaned_up.remove(0);
-	cleaned_up.remove(cleaned_up.len() - 1);
-	cleaned_up = cleaned_up.replace("\n", "");
+	//cleaned_up.remove(0);
+	//cleaned_up.remove(cleaned_up.len() - 1);
+	cleaned_up = cleaned_up.replace("\\n", "");
 	cleaned_up = cleaned_up.replace("\"", "\"");
 	return cleaned_up;
 }
@@ -63,11 +64,30 @@ fn get_wiki_url_for_title(given_title: &String) -> String {
 	return [wiki_stub, title_encoded].join("")
 }
 
-fn main() {
+fn output_excerpt(given_ex: &String) {
+	for (i, word) in given_ex.split(" ").enumerate() {
+		if i == 0 {
+			print!("{} ", word);
+			io::stdout().flush().unwrap();
+		} else {
+			if i % 21 == 0 {
+				println!("{} ", word);
+			} else {
+				print!("{} ", word);
+				io::stdout().flush().unwrap();
+			}
+		}
+
+	}
+	println!("");
+}
+
+fn main() { 
 	let title = get_random_title();
 	println!("{}", title);
 	println!("---");
-	println!("{}", get_excerpt_for_title(&title));
+	output_excerpt(&cleanup_excerpt(&get_excerpt_for_title(&title)));
 	let wiki_url = get_wiki_url_for_title(&title);
 	println!("  -> see: {} for more...", wiki_url);
+	println!();
 }
