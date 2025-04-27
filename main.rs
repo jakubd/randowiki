@@ -47,7 +47,7 @@ fn cleanup_excerpt(given_excerpt: &String) -> String {
 	//cleaned_up.remove(0);
 	//cleaned_up.remove(cleaned_up.len() - 1);
 	cleaned_up = cleaned_up.replace("\\n", "");
-	cleaned_up = cleaned_up.replace("\"", "\"");
+	cleaned_up = cleaned_up.replace("\\\"", "\"");
 	return cleaned_up;
 }
 
