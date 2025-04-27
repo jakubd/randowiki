@@ -41,11 +41,20 @@ fn build_url_for_excerpt(given_title: &String) -> String {
 	return [fetch_url_stub, title_encoded].join("");
 }
 
+fn cleanup_excerpt(given_excerpt: &String) -> String {
+	let mut cleaned_up: String = String::from(given_excerpt);
+	cleaned_up.remove(0);
+	cleaned_up.remove(cleaned_up.len() - 1);
+	cleaned_up = cleaned_up.replace("\n", "");
+	cleaned_up = cleaned_up.replace("\"", "\"");
+	return cleaned_up;
+}
+
 fn get_excerpt_for_title(given_title: &String) -> String {
 	let url = build_url_for_excerpt(&given_title);
 	let body =  get(url).expect("error getting url").text().expect("error getting url");
-	let excerpt = parse_excerpt(&body);
-	return String::from(excerpt);
+	let raw_excerpt = parse_excerpt(&body);
+	return String::from(cleanup_excerpt(&raw_excerpt));
 }
 
 fn get_wiki_url_for_title(given_title: &String) -> String {
@@ -60,5 +69,5 @@ fn main() {
 	println!("---");
 	println!("{}", get_excerpt_for_title(&title));
 	let wiki_url = get_wiki_url_for_title(&title);
-	println!("  see: {} for more...", wiki_url);
+	println!("  -> see: {} for more...", wiki_url);
 }
