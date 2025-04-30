@@ -65,29 +65,42 @@ fn get_wiki_url_for_title(given_title: &String) -> String {
 }
 
 fn output_excerpt(given_ex: &String) {
-	for (i, word) in given_ex.split(" ").enumerate() {
-		if i == 0 {
+
+	let mut length_exceed = false;
+	let mut current_length = 0;
+	let len_thresh = 80;
+
+	for (_, word) in given_ex.split(" ").enumerate() {
+
+		if !length_exceed {
 			print!("{} ", word);
 			io::stdout().flush().unwrap();
+			current_length += word.len();
 		} else {
-			if i % 21 == 0 {
-				println!("{} ", word);
-			} else {
-				print!("{} ", word);
-				io::stdout().flush().unwrap();
-			}
+			println!("{}", word);
+			length_exceed = false;
+			current_length = 0;
+		}
+
+		if current_length > len_thresh {
+			length_exceed = true;
 		}
 
 	}
 	println!("");
 }
 
-fn main() { 
+fn get_random_wiki() {
 	let title = get_random_title();
 	println!("{}", title);
 	println!("---");
 	output_excerpt(&cleanup_excerpt(&get_excerpt_for_title(&title)));
 	let wiki_url = get_wiki_url_for_title(&title);
-	println!("  -> see: {} for more...", wiki_url);
+	println!("");
+	println!("  -> see: {} for more info", wiki_url);
 	println!();
+}
+
+fn main() { 
+	get_random_wiki();
 }
