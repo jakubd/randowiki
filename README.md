@@ -1,6 +1,6 @@
 # randowiki
 
-A simple CLI app that pulls a random Wikipedia article. 
+A simple cross-platform CLI app that displays a random Wikipedia article.
 
 Example output:
 
@@ -18,6 +18,25 @@ Wallachen, Bolachen is threatened by extinction."
   -> see: https://en.wikipedia.org/wiki/Bolachen for more info
 
 $
+```
+
+# Install
+
+Prereqs: [Rust and cargo to compile](https://www.rust-lang.org/tools/install)
+
+Install with the included Makefile:
+
+```
+$ make
+```
+
+Use `make install` to copy the binary to `/usr/local/bin` on Linux and Mac. For Windows copy the 
+generated `randowiki.exe` to anywhere. 
+
+Alternatively you can also just:
+
+```
+$ cargo build --release
 ```
 
 # License
