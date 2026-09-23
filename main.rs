@@ -64,7 +64,6 @@ fn cleanup_excerpt(given_excerpt: &String) -> String {
 fn get_excerpt_for_title(given_title: &String) -> String {
 	let url = build_url_for_excerpt(&given_title);
 	let client = reqwest::blocking::Client::new();
-	let client = reqwest::blocking::Client::new();
 	let res = client.get(&url)
 		.header(USER_AGENT, UA)
 		.send();
