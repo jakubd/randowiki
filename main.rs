@@ -109,11 +109,11 @@ fn get_random_wiki() {
 	println!("{}", title);
 	println!("---");
 	println!("{}", &get_excerpt_for_title(&title));
-	// output_excerpt(&cleanup_excerpt(&get_excerpt_for_title(&title)));
-	// let wiki_url = get_wiki_url_for_title(&title);
-	// println!("");
-	// println!("  -> see: {} for more info", wiki_url);
-	// println!();
+	output_excerpt(&cleanup_excerpt(&get_excerpt_for_title(&title)));
+	let wiki_url = get_wiki_url_for_title(&title);
+	println!("");
+	println!("  -> see: {} for more info", wiki_url);
+	println!();
 }
 
 fn main() { 
