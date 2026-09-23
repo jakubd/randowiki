@@ -4,13 +4,15 @@ use serde_json::Value;
 use urlencoding::encode;
 use std::io::{self, Write};
 
+static UA: &str = "randomwiki page rust app";
+
 fn get_random_page() -> Result<String, Box<dyn std::error::Error>> {
 	// TODO set a user agent here
 	let random_page_url = "https://en.wikipedia.org/w/api.php?action=query&list=random&rnlimit=1&rnnamespace=0&format=json";
 
 	let client = reqwest::blocking::Client::new();
 	let res = client.get(random_page_url)
-		.header(USER_AGENT, "randomwiki page rust app")
+		.header(USER_AGENT, UA)
 		.send()?.text();
 
 	return Ok(res?);
@@ -61,7 +63,12 @@ fn cleanup_excerpt(given_excerpt: &String) -> String {
 
 fn get_excerpt_for_title(given_title: &String) -> String {
 	let url = build_url_for_excerpt(&given_title);
-	let body =  get(url).expect("error getting url").text().expect("error getting url");
+	let client = reqwest::blocking::Client::new();
+	let client = reqwest::blocking::Client::new();
+	let res = client.get(&url)
+		.header(USER_AGENT, UA)
+		.send();
+	let body = res.expect("error parsing body").text().unwrap();
 	let raw_excerpt = parse_excerpt(&body);
 	return String::from(cleanup_excerpt(&raw_excerpt));
 }
@@ -102,11 +109,12 @@ fn get_random_wiki() {
 	let title = get_random_title();
 	println!("{}", title);
 	println!("---");
-	output_excerpt(&cleanup_excerpt(&get_excerpt_for_title(&title)));
-	let wiki_url = get_wiki_url_for_title(&title);
-	println!("");
-	println!("  -> see: {} for more info", wiki_url);
-	println!();
+	println!("{}", &get_excerpt_for_title(&title));
+	// output_excerpt(&cleanup_excerpt(&get_excerpt_for_title(&title)));
+	// let wiki_url = get_wiki_url_for_title(&title);
+	// println!("");
+	// println!("  -> see: {} for more info", wiki_url);
+	// println!();
 }
 
 fn main() { 
