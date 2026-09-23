@@ -1,11 +1,19 @@
 use reqwest::blocking::get;
+use reqwest::header::USER_AGENT;
 use serde_json::Value;
 use urlencoding::encode;
 use std::io::{self, Write};
 
 fn get_random_page() -> Result<String, Box<dyn std::error::Error>> {
+	// TODO set a user agent here
 	let random_page_url = "https://en.wikipedia.org/w/api.php?action=query&list=random&rnlimit=1&rnnamespace=0&format=json";
-	return Ok(get(random_page_url)?.text()?);
+
+	let client = reqwest::blocking::Client::new();
+	let res = client.get(random_page_url)
+		.header(USER_AGENT, "randomwiki page rust app")
+		.send()?.text();
+
+	return Ok(res?);
 }
 
 fn parse_random_title(given_body: &String) -> String {
