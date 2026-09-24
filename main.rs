@@ -1,4 +1,3 @@
-use reqwest::blocking::get;
 use reqwest::header::USER_AGENT;
 use serde_json::Value;
 use urlencoding::encode;
@@ -7,7 +6,6 @@ use std::io::{self, Write};
 static UA: &str = "randomwiki page rust app";
 
 fn get_random_page() -> Result<String, Box<dyn std::error::Error>> {
-	// TODO set a user agent here
 	let random_page_url = "https://en.wikipedia.org/w/api.php?action=query&list=random&rnlimit=1&rnnamespace=0&format=json";
 
 	let client = reqwest::blocking::Client::new();
@@ -21,11 +19,10 @@ fn get_random_page() -> Result<String, Box<dyn std::error::Error>> {
 fn parse_random_title(given_body: &String) -> String {
 	let v: Value = serde_json::from_str(&given_body).expect("failed to parse json");
 
-	let title = match Some(v["query"]["random"][0]["title"].as_str()) {
-		None => "",
-		Some(g) => g.unwrap(),
-	};
-	return String::from(title);
+	return v.pointer("/query/random/0/title")
+		.and_then(|val| val.as_str())
+		.unwrap_or("")
+		.to_string()
 }
 
 fn parse_excerpt(given_body: &String) -> String {
@@ -54,8 +51,6 @@ fn build_url_for_excerpt(given_title: &String) -> String {
 
 fn cleanup_excerpt(given_excerpt: &String) -> String {
 	let mut cleaned_up: String = String::from(given_excerpt);
-	//cleaned_up.remove(0);
-	//cleaned_up.remove(cleaned_up.len() - 1);
 	cleaned_up = cleaned_up.replace("\\n", "");
 	cleaned_up = cleaned_up.replace("\\\"", "\"");
 	return cleaned_up;
@@ -79,10 +74,9 @@ fn get_wiki_url_for_title(given_title: &String) -> String {
 }
 
 fn output_excerpt(given_ex: &String) {
-
 	let mut length_exceed = false;
 	let mut current_length = 0;
-	let len_thresh = 80;
+	let len_thresh = 70;
 
 	for (_, word) in given_ex.split(" ").enumerate() {
 
@@ -108,11 +102,9 @@ fn get_random_wiki() {
 	let title = get_random_title();
 	println!("{}", title);
 	println!("---");
-	println!("{}", &get_excerpt_for_title(&title));
 	output_excerpt(&cleanup_excerpt(&get_excerpt_for_title(&title)));
-	let wiki_url = get_wiki_url_for_title(&title);
 	println!("");
-	println!("  -> see: {} for more info", wiki_url);
+	println!("  -> see: {}", get_wiki_url_for_title(&title));
 	println!();
 }
 
